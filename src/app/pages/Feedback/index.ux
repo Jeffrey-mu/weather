@@ -1,0 +1,55 @@
+<template>
+  <div class="content-page">
+    <text class="page-title">意见反馈</text>
+    <textarea class="feedback-input" placeholder="请输入您的宝贵意见或建议..."></textarea>
+    <input type="button" class="submit-btn" value="提交反馈" onclick="onSubmit"></input>
+  </div>
+</template>
+
+<script>
+import prompt from '@system.prompt';
+
+export default {
+  onSubmit() {
+    // TODO: Implement the actual submission logic
+    prompt.showToast({ message: '反馈已提交，感谢您的支持！' });
+  }
+}
+</script>
+
+<style lang="less">
+@import '../../assets/styles/style.less';
+
+.content-page {
+  padding: @spacing-lg;
+  flex-direction: column;
+}
+
+.page-title {
+  font-size: @font-size-heading;
+  font-weight: bold;
+  color: @color-text-primary;
+  margin-bottom: @spacing-md;
+}
+
+.feedback-input {
+  width: 100%;
+  height: 400px;
+  border: 1px solid @color-border;
+  border-radius: @border-radius-md;
+  padding: @spacing-sm;
+  font-size: @font-size-body;
+  color: @color-text-secondary;
+  margin-bottom: @spacing-lg;
+}
+
+.submit-btn {
+  width: 100%;
+  height: 88px;
+  border-radius: @border-radius-md;
+  background-color: @brand;
+  color: @white;
+  font-size: @font-size-body-lg;
+}
+</style>
+

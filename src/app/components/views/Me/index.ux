@@ -1,0 +1,148 @@
+<template>
+  <div class="me-view">
+    <div class="header-section">
+      <div class="avatar-wrap">
+        <image class="avatar" src="/app/assets/images/logo.png"></image>
+      </div>
+      <!-- <text class="app-name">高清壁纸精选</text>
+      <text class="app-slogan">发现属于你的桌面美学</text> -->
+    </div>
+
+    <div class="menu-container">
+      <div class="menu-card">
+        <div
+          for="{{(index, item) in menu}}"
+          class="menu-item {{index === menu.length-1 ? 'no-border' : ''}}"
+          onclick="onItemClick(item.id)"
+        >
+          <div class="item-left">
+            <text class="menu-text">{{ item.text }}</text>
+          </div>
+          <div class="item-right">
+            <text class="menu-sub" if="{{item.sub}}">{{ item.sub }}</text>
+            <image
+              else
+              class="arrow-icon"
+              src="/app/assets/images/lsicon--right-outline.png"
+            ></image>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-info">
+      <text class="copyright">Copyright © 2024 壁纸工作室</text>
+    </div>
+  </div>
+</template>
+<script>
+import prompt from '@system.prompt';
+import appInfo from '@system.app';
+import router from '@system.router';
+
+export default {
+  data() {
+    return {
+      menu: [
+        // { id: 'favorite', text: '我的收藏' },
+        // { id: 'download', text: '我的下载' },
+        { id: 'agreement', text: '用户协议' },
+        { id: 'privacy', text: '隐私政策' },
+        // { id: 'feedback', text: '意见反馈' },
+        { id: 'version', text: '版本号', sub: appInfo.getInfo ? appInfo.getInfo().versionName : '1.0.0' }
+      ]
+    };
+  },
+  onItemClick(id) {
+    switch (id) {
+      case 'favorite':
+        prompt.showToast({ message: '我的收藏 (TODO)' });
+        break;
+      case 'download':
+        prompt.showToast({ message: '我的下载 (TODO)' });
+        break;
+      case 'privacy':
+        router.push({ uri: '/app/pages/Privacy' });
+        break;
+      case 'agreement':
+        router.push({ uri: '/app/pages/Agreement' });
+        break;
+      case 'feedback':
+        router.push({ uri: '/app/pages/Feedback' });
+        break;
+      // 版本号点击可无操作
+      default:
+        break;
+    }
+  }
+};
+</script>
+<style lang="less">
+@import '../../../assets/styles/style.less';
+.me-view {
+  flex: 1;
+  flex-direction: column;
+  background-color: #f8f8f8;
+  padding-bottom: 120px;
+}
+.header-section {
+  width: 100%;
+  height: 450px;
+  background-color: #005aea;
+  .flex-box-mixins(column, center, center);
+  margin-bottom: 30px;
+}
+.avatar-wrap {
+  width: 140px;
+  height: 140px;
+  border-radius: 70px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+  margin-bottom: 20px;
+}
+.menu-container {
+  /* padding: 0 40px; */
+}
+.menu-card {
+  width: 100%;
+  background-color: #ffffff;
+  /* border-radius: 40px; */
+  flex-direction: column;
+  padding: 10px 0;
+}
+.menu-item {
+  height: 110px;
+  margin: 0 32px;
+  border-bottom: 1px solid #f2f2f2;
+  justify-content: space-between;
+  align-items: center;
+  &:active {
+    background-color: #fafafa;
+  }
+}
+.no-border {
+  border-bottom: 0px;
+}
+.menu-text {
+  font-size: 30px;
+  color: #666666;
+}
+.menu-sub {
+  font-size: 26px;
+  color: #bbb;
+  margin-right: 12px;
+}
+.arrow-icon {
+  width: 50px;
+  height: 50px;
+  opacity: 0.2;
+}
+.footer-info {
+  margin-top: 80px;
+  justify-content: center;
+}
+.copyright {
+  font-size: 22px;
+  color: #ccc;
+}
+</style>

@@ -1,0 +1,192 @@
+<template>
+  <stack class="preview-wrapper">
+    <image class="preview-image" src="{{imgUrl}}"></image>
+
+    <div class="footer-container">
+      <div class="action-card">
+        <div class="info-section">
+          <text class="wallpaper-title">精选高清壁纸</text>
+          <text class="wallpaper-size">1080 x 2400</text>
+        </div>
+        
+        <div class="btn-group">
+          <div class="download-btn {{isDownloading ? 'loading' : ''}}" onclick="onDownload">
+            <text class="btn-text">{{ isDownloading ? '正在保存...' : '下载壁纸' }}</text>
+          </div>
+        </div>
+      </div>
+    </div>
+  </stack>
+</template>
+
+
+<script>
+import prompt from '@system.prompt'
+import media from '@system.media'
+import request from '@system.request'  // 用于下载文件
+import file from '@system.file'        // 用于文件操作
+
+export default {
+  public: {
+    url: ''
+  },
+  private: {
+    imgUrl: '',
+    isDownloading: false
+  },
+  onInit() {
+    if (this.url) {
+      this.imgUrl = decodeURIComponent(this.url)
+    } else {
+    this.imgUrl = 'https://remote.zhangxintuowei.com/assets/logo-85927ba0.png'
+    }
+  },
+
+  onDownload() {
+    if (this.isDownloading) {
+      return
+    }
+
+    this.isDownloading = true
+    prompt.showToast({ message: '开始下载...' })
+
+    // 创建临时文件路径
+    const tempFilePath = 'internal://files/temp_' + new Date().getTime() + '.jpg'
+
+    // 1. 下载图片到临时文件
+    request.download({
+      url: 'https://qd-home.oss-ap-northeast-1.aliyuncs.com/quick-app' + this.imgUrl,
+      fileUri: tempFilePath,
+      success: (data) => {
+        console.log('下载成功:', data.uri)
+        request.onDownloadComplete(({
+          token: data.token,
+          success: data => {
+            console.log(data)
+            // 2. 保存到相册
+            media.saveToPhotosAlbum({
+              uri: data.uri,
+              success: () => {
+                prompt.showToast({ message: '图片已保存到相册' })
+                this.isDownloading = false
+                // 3. 清理临时文件（可选）
+                setTimeout(() => {
+                  file.delete({
+                    uri: tempFilePath,
+                    success: () => console.log('临时文件已清理'),
+                    fail: () => { }
+                  })
+                }, 1000)
+              },
+              fail: (err, code) => {
+                this.isDownloading = false
+                let msg = '保存失败: ' + code
+                if (code === 300) msg = 'I/O错误'
+                if (code === 301) msg = '磁盘空间不足'
+                prompt.showToast({ message: msg })
+                console.error('保存失败:', err, code)
+              }
+            })
+          }
+        }))
+
+      },
+      fail: (err, code) => {
+        this.isDownloading = false
+        prompt.showToast({ message: '下载失败: ' + code })
+        console.error('下载失败:', err, code)
+      }
+    })
+  }
+}
+</script>
+
+<style lang="less">
+@import '../../assets/styles/style.less';
+
+.preview-wrapper {
+  width: 100%;
+  height: 100%;
+  background-color: #1a1a1a;
+}
+
+.preview-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* 改为 cover 铺满全屏，更有视觉冲击力 */
+}
+
+.header-bar {
+  width: 100%;
+  height: 120px;
+  padding: 0 40px;
+  padding-top: 40px; /* 避开状态栏 */
+}
+
+.back-icon {
+  width: 64px;
+  height: 64px;
+}
+
+.footer-container {
+  width: 100%;
+  padding: 0 40px 60px 40px; /* 底部留白，适配手势区 */
+  align-self: flex-end; /* 放在底部 */
+}
+
+.action-card {
+  width: 100%;
+  padding: 40px;
+  background-color: rgba(255, 255, 255, 0.15); /* 极简毛玻璃感 */
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 40px;
+  .flex-box-mixins(column, center, flex-start);
+  
+  /* 如果快应用环境支持，开启模糊 */
+  /* backdrop-filter: blur(20px); */
+}
+
+.info-section {
+  margin-bottom: 30px;
+  .flex-box-mixins(column, center, flex-start);
+}
+
+.wallpaper-title {
+  color: #ffffff;
+  font-size: 32px;
+  font-weight: bold;
+}
+
+.wallpaper-size {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 22px;
+  margin-top: 8px;
+}
+
+.btn-group {
+  width: 100%;
+}
+
+.download-btn {
+  width: 100%;
+  height: 90px;
+  background-color: #ffffff; /* 纯白按钮在深色背景上非常醒目 */
+  border-radius: 45px;
+  .flex-box-mixins(row, center, center);
+  
+  &:active {
+    background-color: rgba(255, 255, 255, 0.8);
+    transform: scale(0.98); /* 点击缩放微动效 */
+  }
+}
+
+.btn-text {
+  color: #000000;
+  font-size: 30px;
+  font-weight: bold;
+}
+
+.loading {
+  background-color: rgba(255, 255, 255, 0.5);
+}
+</style>

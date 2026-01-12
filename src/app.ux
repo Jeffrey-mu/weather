@@ -1,0 +1,18 @@
+<script>
+/**
+ * 应用级别的配置，供所有页面公用
+ */
+const $utils = require('./app/helper/utils').default
+const $apis = require('./app/helper/apis').default
+
+/* @desc: 注入方法至全局 global,以便页面调用 */
+const hook2global = global.__proto__ || global
+hook2global.$utils = $utils
+hook2global.$apis = $apis
+
+export default {
+  onCreate() {}
+}
+</script>
+<style lang="less">
+</style>

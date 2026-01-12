@@ -1,0 +1,40 @@
+<template>
+  <div class="content-page">
+    <text class="page-title">隐私政策</text>
+    <text class="page-content">我们非常重视您的隐私。本隐私政策旨在说明我们如何收集、使用、存储和保护您的个人信息。请您在使用我们的服务前，仔细阅读并了解本《隐私政策》。</text>
+    <text class="page-subtitle">一、我们如何收集和使用您的信息</text>
+    <text class="page-content">我们收集信息是为了向您提供更好、更优、更个性化的服务。我们收集信息的方式如下：...</text>
+    <text class="page-subtitle">二、我们如何共享、转让、公开披露您的信息</text>
+    <text class="page-content">我们不会与任何公司、组织和个人共享您的个人信息，但以下情况除外：...</text>
+  </div>
+</template>
+
+<style lang="less">
+@import '../../assets/styles/style.less';
+.content-page {
+  padding: @spacing-lg;
+  flex-direction: column;
+}
+
+.page-title {
+  font-size: @font-size-heading;
+  font-weight: bold;
+  color: @color-text-primary;
+  margin-bottom: @spacing-md;
+}
+
+.page-subtitle {
+  font-size: @font-size-body-lg;
+  font-weight: bold;
+  color: @color-text-primary;
+  margin-top: @spacing-lg;
+  margin-bottom: @spacing-sm;
+}
+
+.page-content {
+  font-size: @font-size-body;
+  color: @color-text-secondary;
+  line-height: 42px;
+}
+</style>
+

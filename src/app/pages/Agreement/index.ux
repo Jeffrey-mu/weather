@@ -1,0 +1,41 @@
+<template>
+  <div class="content-page">
+    <text class="page-title">用户协议</text>
+    <text class="page-content">欢迎使用我们的服务。本协议是您与我们之间关于使用本服务的协议。请您务必审慎阅读、充分理解各条款内容，特别是免除或者限制责任的条款。</text>
+    <text class="page-subtitle">一、服务内容</text>
+    <text class="page-content">本服务的具体内容由我们根据实际情况提供，例如壁纸浏览、下载等。我们保留随时变更、中断或终止部分或全部服务的权利。</text>
+    <text class="page-subtitle">二、用户行为规范</text>
+    <text class="page-content">您在使用本服务时须遵守法律法规，不得利用本服务从事违法违规行为...</text>
+  </div>
+</template>
+
+<style lang="less">
+@import '../../assets/styles/style.less';
+
+.content-page {
+  padding: @spacing-lg;
+  flex-direction: column;
+}
+
+.page-title {
+  font-size: @font-size-heading;
+  font-weight: bold;
+  color: @color-text-primary;
+  margin-bottom: @spacing-md;
+}
+
+.page-subtitle {
+  font-size: @font-size-body-lg;
+  font-weight: bold;
+  color: @color-text-primary;
+  margin-top: @spacing-lg;
+  margin-bottom: @spacing-sm;
+}
+
+.page-content {
+  font-size: @font-size-body;
+  color: @color-text-secondary;
+  line-height: 42px;
+}
+</style>
+

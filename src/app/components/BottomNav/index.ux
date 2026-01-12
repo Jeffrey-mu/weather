@@ -1,0 +1,83 @@
+<template>
+  <div class="bottom-nav">
+    <div class="nav-item" for="{{tabList}}" onclick="onTabClick($idx)">
+      <image class="icon" src="{{ currentIndex == $idx ? $item.selectedIcon : $item.icon }}"></image>
+      <text class="label {{ currentIndex == $idx ? 'active' : '' }}">{{$item.text}}</text>
+    </div>
+  </div>
+</template>
+
+<script>
+export default {
+  props: {
+    currentIndex: {
+      default: 0,
+    },
+  },
+  data() {
+    return {
+      tabList: [
+        {
+          tid: 'Home',
+          text: '首页',
+          icon: '/app/assets/images/material-symbols--home-outline-rounded.png',
+          selectedIcon: '/app/assets/images/material-symbols--home-outline-rounded (2).png',
+        },
+        {
+          tid: 'Category',
+          text: '分类',
+          icon: '/app/assets/images/oui--vis-tag-cloud (1).png',
+          selectedIcon: '/app/assets/images/oui--vis-tag-cloud.png',
+        },
+        {
+          tid: 'Me',
+          text: '我的',
+          icon: '/app/assets/images/bx--user.png',
+          selectedIcon: '/app/assets/images/bx--user (1).png',
+        },
+      ],
+    };
+  },
+  onTabClick(index) {
+    // 触发 change 事件，通知父组件切换视图
+    this.$emit('change', { index });
+  },
+};
+</script>
+
+<style lang="less">
+@import './../../assets/styles/style.less';
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100px; /* 高度容纳图标+文字 */
+  background-color: #000000;
+  border-top: 1px solid #eeeeee;
+  .flex-box-mixins(row, space-around, center);
+}
+
+.nav-item {
+  .flex-box-mixins(column, center, center);
+  flex-grow: 1;
+  text-align: center;
+}
+
+.icon {
+  display: none;
+  width: 48px;
+  height: 48px;
+}
+
+.label {
+  margin-top: 4px;
+  font-size: 24px;
+  color: #888888;
+}
+
+.active {
+  color: #ffffff;
+}
+</style>

@@ -1,0 +1,159 @@
+<template>
+  <div class="category-view">
+    <!-- 顶部横向可滚动分类标签 -->
+    <div class="tabs-wrapper">
+      <list
+        class="tabs-scroller"
+        scroll-direction="horizontal"
+        show-scrollbar="false"
+      >
+        <list-item
+          type="tab"
+          class="tab-item"
+          for="{{ categories }}"
+          onclick="onCategoryClick($idx)"
+        >
+          <text
+            class="tab-text {{ currentIndex == $idx ? 'text-active' : '' }}"
+          >
+            {{ $item.name }}
+          </text>
+          <div
+            class="active-line {{ currentIndex == $idx ? 'show-line' : '' }}"
+          ></div>
+        </list-item>
+      </list>
+    </div>
+
+    <!-- 右侧壁纸网格 -->
+    <list class="wallpaper-grid" columns="2" scrollbar="hide">
+      <list-item
+        for="{{ currentWallpapers }}"
+        class="wallpaper-card"
+        onclick="onImageClick($item.url)"
+      >
+        <div class="image-box">
+          <image
+            src="{{$item.url}}"
+            class="wallpaper-image"
+            alt="wallpaper"
+          ></image>
+        </div>
+      </list-item>
+    </list>
+  </div>
+</template>
+
+<script>
+import { categories, categorizedWallpapers } from '../../../helper/mock.js'
+import router from '@system.router'
+
+export default {
+  data() {
+    return {
+      categories,
+      currentWallpapers: [],
+      currentIndex: 0,
+    }
+  },
+  onInit() {
+    this.currentWallpapers = categorizedWallpapers[categories[0].id]
+  },
+  onCategoryClick(index) {
+    this.currentIndex = index
+    this.currentWallpapers = categorizedWallpapers[categories[index].id]
+  },
+  onImageClick(url) {
+    router.push({
+      uri: '/app/pages/Preview',
+      params: { url: encodeURIComponent(url) },
+    })
+  },
+}
+</script>
+
+<style lang="less">
+@import '../../../assets/styles/style.less';
+
+/**************************************
+  注意：快应用所有元素默认为 flex 布局；
+  以下样式只设置必要的 flex-direction / 尺寸
+ **************************************/
+
+.category-view {
+  flex-direction: column;
+  flex: 1;
+  background-color: #ffffff;
+  width: 100%;
+  height: 100%;
+}
+/* 顶部 tabs */
+.tabs-wrapper {
+  width: 100%;
+  background-color: #ffffff;
+  padding: 20px 0 0 20px;
+  padding-top: 80px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.tabs-scroller {
+  height: 80px; /* 稍微增加高度以容纳下划线 */
+  width: 100%;
+  flex-direction: row;
+}
+
+.tab-item {
+  /* list-item 在横向 list 中会自动横向排列 */
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-right: 40px;
+}
+
+.tab-text {
+  font-size: 28px;
+  color: #666666;
+  padding-bottom: 10px;
+}
+
+.text-active {
+  color: @brand;
+  font-weight: bold;
+}
+
+/* 下划线样式替代 ::after */
+.active-line {
+  width: 40px;
+  height: 4px;
+  background-color: transparent;
+  border-radius: 2px;
+}
+
+.show-line {
+  background-color: @brand;
+}
+/* 壁纸网格 */
+.wallpaper-grid {
+  flex: 1;
+  padding: 20px;
+}
+
+.wallpaper-card {
+  width: 100%;
+  height: 420px;
+  padding: 10px;
+}
+
+.image-box {
+  width: 100%;
+  height: 100%;
+  border-radius: 24px;
+  overflow: hidden;
+}
+
+.wallpaper-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+</style>

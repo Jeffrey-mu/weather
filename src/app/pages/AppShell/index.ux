@@ -1,0 +1,44 @@
+<import name="bottom-nav" src="../../components/BottomNav"></import>
+<import name="home-view" src="../../components/views/Home"></import>
+<import name="category-view" src="../../components/views/Category"></import>
+<import name="me-view" src="../../components/views/Me"></import>
+
+<template>
+  <div class="app-shell">
+    <!-- 动态内容区域 -->
+    <block if="{{currentView === 'Home'}}">
+      <home-view></home-view>
+    </block>
+    <block elif="{{currentView === 'Category'}}">
+      <category-view></category-view>
+    </block>
+    <block elif="{{currentView === 'Me'}}">
+      <me-view></me-view>
+    </block>
+
+    <!-- 固定的底部导航 -->
+    <bottom-nav current-index="{{currentIndex}}" onchange="handleNavChange"></bottom-nav>
+  </div>
+</template>
+
+<script>
+  export default {
+    private: {
+      currentView: 'Home',
+      currentIndex: 0,
+      viewMap: ['Home', 'Category', 'Me']
+    },
+    handleNavChange(evt) {
+      this.currentView = this.viewMap[evt.detail.index];
+      this.currentIndex = evt.detail.index;
+    }
+  }
+</script>
+
+<style lang="less">
+  .app-shell {
+    flex: 1;
+    flex-direction: column;
+  }
+</style>
+
