@@ -22,13 +22,16 @@
 </template>
 
 <script>
+import geolocation from '@system.geolocation';
+import fetch from '@system.fetch';
+import cityJson from '../../../helper/city_cn.json'
 export default {
   data() {
     return {
       weatherData: {
         location: '北京',
         temperature: 5,
-        date: '星期四, 2026-01-08',
+        date: '',
         details: [
           {
             label: '相对湿度',
@@ -36,8 +39,8 @@ export default {
             icon: '/app/assets/images/icon/weather-humidity.png'
           },
           {
-            label: '风速, 公里/小时',
-            value: '8.4km/h',
+            label: '​风向/风力',
+            value: '0/0',
             icon: '/app/assets/images/icon/weather-wind.png'
           },
           {
@@ -46,14 +49,82 @@ export default {
             icon: '/app/assets/images/icon/weather-condition.png'
           },
           {
-            label: '气压',
-            value: '2级',
+            label: '空气质量',
+            value: '优',
             icon: '/app/assets/images/icon/weather-pressure.png'
           }
         ]
       }
     };
   },
+  onInit () {
+    this.getFormattedDate()
+    this.getGeo()
+  },
+  getFormattedDate () {
+    const days = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六']
+    const today = new Date()
+    const dayOfWeek = days[today.getDay()]
+    const year = today.getFullYear()
+    const month = ('0' + (today.getMonth() + 1)).slice(-2)
+    const day = ('0' + today.getDate()).slice(-2)
+    this.weatherData.date = `${dayOfWeek}, ${year}-${month}-${day}`
+  },
+  getGeo () {
+    geolocation.getLocation({
+      success: (data) => {
+        this.reverseGeocodeQuery(data.latitude, data.longitude)
+      },
+      fail: (data, code) => {
+        this.weatherData.location = '获取失败'
+      }
+    })
+  },
+  reverseGeocodeQuery (latitude, longitude) {
+    if (typeof geolocation.reverseGeocodeQuery !== 'function') {
+      this.weatherData.location = '无法获取位置'
+      return
+    }
+    geolocation.reverseGeocodeQuery({
+      latitude: latitude,
+      longitude: longitude,
+      coordType: "gcj02",
+      includePoiInfo: true,
+      success: (ret) => {
+        if (ret.city) {
+          this.weatherData.location = ret.city
+          this.getWeather(ret.city)
+        } else {
+          this.weatherData.location = '未知城市'
+        }
+      },
+      fail: (erromsg, errocode) => {
+        this.weatherData.location = '查询城市失败'
+      }
+    })
+  },
+  getWeather(city) {
+    const cityData = cityJson.find(item => item.cityZh === city.slice(0, -1))
+    if (cityData) {
+      const cityCode = cityData.id.slice(2)
+      fetch.fetch({
+        url: 'http://t.weather.sojson.com/api/weather/city/' + cityCode,
+        responseType: 'text',
+        success: (res) => {
+          const data = JSON.parse(res.data)
+          if (data.status === 200) {
+            this.weatherData.temperature = data.data.wendu
+            this.weatherData.details[0].value = data.data.shidu
+            this.weatherData.details[1].value = data.data.forecast[0].fx + '/' + data.data.forecast[0].fl
+            this.weatherData.details[2].value = data.data.forecast[0].type
+            this.weatherData.details[3].value = data.data.quality
+          }
+        },
+        fail: function(data, code) {
+        }
+      })
+    }
+  }
 };
 </script>
 
