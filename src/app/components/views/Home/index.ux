@@ -15,7 +15,7 @@
     <div class="section">
       <text class="section-title">我的手机信息</text>
       <div class="device-info-card">
-        <image class="device-icon" src="/app/assets/images/device-icon.png"></image>
+        <image class="device-icon" src="/app/assets/images/icon/powersave-device.png"></image>
         <div class="device-details">
           <text class="device-model">{{deviceInfo.model}}</text>
           <text class="device-label">设备型号</text>
