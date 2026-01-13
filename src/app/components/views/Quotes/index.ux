@@ -1,0 +1,113 @@
+<template>
+  <div class="quotes-page">
+    <!-- 标题 -->
+    <text class="page-title">正能量语录</text>
+
+    <!-- 图片瀑布流 (使用 list 组件) -->
+    <list class="image-grid" onscrollbottom="loadMoreData">
+      <list-item type="image-card" for="{{imageList}}">
+        <div class="image-card" onclick="showRandomQuote">
+          <image class="quote-image" src="{{$item.src}}" resize-mode="cover"></image>
+        </div>
+      </list-item>
+    </list>
+  </div>
+</template>
+
+<script>
+import prompt from '@system.prompt';
+
+export default {
+  data() {
+    return {
+      // 更新后的图片列表
+      imageList: [
+        { src: '/app/assets/images/Quotes/q1.jpg' },
+        { src: '/app/assets/images/Quotes/q2.jpg' },
+        { src: '/app/assets/images/Quotes/q3.jpg' },
+        { src: '/app/assets/images/Quotes/q4.jpg' },
+        { src: '/app/assets/images/Quotes/q5.jpg' },
+      ],
+      // 语录列表
+      classicQuotes: [
+        "人生没有彩排，每一天都是现场直播。",
+        "路漫漫其修远兮，吾将上下而求索。",
+        "不积跬步，无以至千里；不积小流，无以成江海。",
+        "世界上最快乐的事，莫过于为理想而奋斗。",
+        "生活就像一盒巧克力，你永远不知道下一颗是什么味道。",
+        "天行健，君子以自强不息；地势坤，君子以厚德载物。",
+        "己所不欲，勿施于人。",
+        "黑夜无论怎样悠长，白昼总会到来。",
+        "宠辱不惊，看庭前花开花落；去留无意，望天上云卷云舒。",
+        "人生如逆旅，我亦是行人。",
+        "星星之火，可以燎原。",
+        "沉舟侧畔千帆过，病树前头万木春。",
+        "海纳百川，有容乃大；壁立千仞，无欲则刚。",
+        "长风破浪会有时，直挂云帆济沧海。",
+        "勿以恶小而为之，勿以善小而不为。",
+        "三人行，必有我师焉。择其善者而从之，其不善者而改之。",
+        "非淡泊无以明志，非宁静无以致远。",
+        "为中华之崛起而读书。",
+        "真正的勇士，敢于直面惨淡的人生，敢于正视淋漓的鲜血。",
+        "不在沉默中爆发，就在沉默中灭亡。"
+      ]
+    };
+  },
+  showRandomQuote() {
+    // 随机选择一条语录
+    const randomIndex = Math.floor(Math.random() * this.classicQuotes.length);
+    const randomQuote = this.classicQuotes[randomIndex];
+
+    // 弹出对话框显示语录
+    prompt.showDialog({
+      title: '每日一句',
+      message: randomQuote,
+      buttons: [
+        { text: '收藏', color: '#007bff' },
+        { text: '关闭', color: '#666666' }
+      ],
+      success: function(data) {
+        console.log('handling callback', data);
+      },
+      cancel: function() {
+        console.log('handling cancel');
+      }
+    });
+  }
+};
+</script>
+
+<style lang="less">
+.quotes-page {
+  flex: 1;
+  flex-direction: column;
+  background-color: #ffffff;
+}
+
+.page-title {
+  font-size: 48px;
+  font-weight: bold;
+  color: #333333;
+  margin: 30px 20px 20px 20px;
+}
+
+/* 图片网格 (使用 list) */
+.image-grid {
+  flex: 1;
+  columns: 1; /* 创建两列瀑布流 */
+  column-gap: 20px;
+  padding: 0 20px;
+}
+
+.image-card {
+  break-inside: avoid; /* 防止元素在列中断开 */
+  margin-bottom: 20px;
+}
+
+/* 图片样式 */
+.quote-image {
+  width: 100%;
+  border-radius: 20px;
+  overflow: hidden;
+}
+</style>

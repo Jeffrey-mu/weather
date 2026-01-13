@@ -1,0 +1,18 @@
+<template>
+  <div class="tool-page">
+    <text class="title">记账</text>
+  </div>
+</template>
+<script>
+  export default {}
+</script>
+<style>
+  .tool-page { 
+    flex: 1;
+    justify-content: center; 
+    align-items: center; 
+  }
+  .title { 
+    font-size: 40px; 
+  }
+</style>

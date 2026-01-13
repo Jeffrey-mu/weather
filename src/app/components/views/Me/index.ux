@@ -1,66 +1,61 @@
 <template>
-  <div class="me-view">
-    <div class="header-section">
-      <div class="avatar-wrap">
-        <image class="avatar" src="/app/assets/images/logo.png"></image>
+  <div class="me-page">
+    <!-- 用户信息 -->
+    <div class="user-info-card">
+      <image class="avatar" src="/app/assets/images/icon/me-avatar.png"></image>
+      <div class="user-details">
+        <text class="user-name">{{userInfo.name}}</text>
+        <text class="user-id">ID: {{userInfo.id}}</text>
       </div>
-      <!-- <text class="app-name">高清壁纸精选</text>
-      <text class="app-slogan">发现属于你的桌面美学</text> -->
     </div>
 
-    <div class="menu-container">
-      <div class="menu-card">
-        <div
-          for="{{(index, item) in menu}}"
-          class="menu-item {{index === menu.length-1 ? 'no-border' : ''}}"
-          onclick="onItemClick(item.id)"
-        >
-          <div class="item-left">
-            <text class="menu-text">{{ item.text }}</text>
-          </div>
-          <div class="item-right">
-            <text class="menu-sub" if="{{item.sub}}">{{ item.sub }}</text>
-            <image
-              else
-              class="arrow-icon"
-              src="/app/assets/images/lsicon--right-outline.png"
-            ></image>
-          </div>
+    <!-- 备案号 -->
+    <div class="icp-info">
+      <text class="icp-label">备案号</text>
+      <text class="icp-value">{{icp}}</text>
+    </div>
+
+    <!-- 功能列表 -->
+    <div class="menu-list">
+      <div class="menu-item" for="{{menuItems}}" onclick="onItemClick($item.id)">
+        <div class="item-left">
+          <image class="item-icon" src="{{$item.icon}}"></image>
+          <text class="item-text">{{$item.text}}</text>
+        </div>
+        <div class="item-right">
+          <text class="item-subtext" if="{{$item.subtext}}">{{$item.subtext}}</text>
+          <image class="arrow-icon" else src="/app/assets/images/icon/me-arrow-right.png"></image>
         </div>
       </div>
     </div>
-
-    <div class="footer-info">
-      <text class="copyright">Copyright © 2024 壁纸工作室</text>
-    </div>
   </div>
 </template>
+
 <script>
-import prompt from '@system.prompt';
-import appInfo from '@system.app';
 import router from '@system.router';
+import prompt from '@system.prompt';
 
 export default {
   data() {
     return {
-      menu: [
-        // { id: 'favorite', text: '我的收藏' },
-        // { id: 'download', text: '我的下载' },
-        { id: 'agreement', text: '用户协议' },
-        { id: 'privacy', text: '隐私政策' },
-        // { id: 'feedback', text: '意见反馈' },
-        { id: 'version', text: '版本号', sub: appInfo.getInfo ? appInfo.getInfo().versionName : '1.0.0' }
+      userInfo: {
+        name: '游客',
+        id: '000000001',
+        avatar: '/app/assets/images/icon/me-avatar.png'
+      },
+      icp: '津ICP备2025030272号-1K',
+      menuItems: [
+        { id: 'feedback', text: '投诉反馈', icon: '/app/assets/images/icon/me-feedback.png' },
+        { id: 'desktop', text: '添加桌面', icon: '/app/assets/images/icon/me-desktop.png' },
+        { id: 'help', text: '帮助中心', icon: '/app/assets/images/icon/me-help.png' },
+        { id: 'privacy', text: '隐私政策', icon: '/app/assets/images/icon/me-privacy.png' },
+        { id: 'agreement', text: '用户协议', icon: '/app/assets/images/icon/me-agreement.png' },
+        { id: 'version', text: '版本信息', icon: '/app/assets/images/icon/me-version.png', subtext: 'v2.0.60-v' }
       ]
     };
   },
   onItemClick(id) {
     switch (id) {
-      case 'favorite':
-        prompt.showToast({ message: '我的收藏 (TODO)' });
-        break;
-      case 'download':
-        prompt.showToast({ message: '我的下载 (TODO)' });
-        break;
       case 'privacy':
         router.push({ uri: '/app/pages/Privacy' });
         break;
@@ -68,81 +63,107 @@ export default {
         router.push({ uri: '/app/pages/Agreement' });
         break;
       case 'feedback':
-        router.push({ uri: '/app/pages/Feedback' });
+      case 'desktop':
+      case 'help':
+        prompt.showToast({ message: '功能待开发' });
         break;
-      // 版本号点击可无操作
       default:
         break;
     }
   }
 };
 </script>
+
 <style lang="less">
-@import '../../../assets/styles/style.less';
-.me-view {
+.me-page {
   flex: 1;
   flex-direction: column;
-  background-color: #f8f8f8;
-  padding-bottom: 120px;
+  background-color: #f7f8fa;
 }
-.header-section {
-  width: 100%;
-  height: 450px;
-  background-color: #005aea;
-  .flex-box-mixins(column, center, center);
-  margin-bottom: 30px;
-}
-.avatar-wrap {
-  width: 140px;
-  height: 140px;
-  border-radius: 70px;
-  overflow: hidden;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-  margin-bottom: 20px;
-}
-.menu-container {
-  /* padding: 0 40px; */
-}
-.menu-card {
-  width: 100%;
+
+.user-info-card {
+  padding: 40px;
   background-color: #ffffff;
-  /* border-radius: 40px; */
-  flex-direction: column;
-  padding: 10px 0;
+  align-items: center;
 }
-.menu-item {
-  height: 110px;
-  margin: 0 32px;
-  border-bottom: 1px solid #f2f2f2;
+
+.avatar {
+  width: 120px;
+  height: 120px;
+  border-radius: 60px;
+  margin-right: 30px;
+}
+
+.user-details {
+  flex-direction: column;
+}
+
+.user-name {
+  font-size: 36px;
+  font-weight: bold;
+  color: #333333;
+}
+
+.user-id {
+  font-size: 28px;
+  color: #888888;
+  margin-top: 10px;
+}
+
+.icp-info {
+  padding: 30px 40px;
+  background-color: #ffffff;
   justify-content: space-between;
   align-items: center;
-  &:active {
-    background-color: #fafafa;
-  }
+  border-top: 1px solid #f2f2f2;
+  border-bottom: 20px solid #f7f8fa;
 }
-.no-border {
-  border-bottom: 0px;
-}
-.menu-text {
-  font-size: 30px;
+
+.icp-label, .icp-value {
+  font-size: 28px;
   color: #666666;
 }
-.menu-sub {
-  font-size: 26px;
-  color: #bbb;
-  margin-right: 12px;
+
+.menu-list {
+  flex-direction: column;
+  background-color: #ffffff;
 }
+
+.menu-item {
+  height: 110px;
+  padding: 0 40px;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #f2f2f2;
+}
+
+.menu-item:last-child {
+  border-bottom: none;
+}
+
+.item-left, .item-right {
+  align-items: center;
+}
+
+.item-icon {
+  width: 40px;
+  height: 40px;
+  margin-right: 20px;
+}
+
+.item-text {
+  font-size: 30px;
+  color: #333333;
+}
+
+.item-subtext {
+  font-size: 28px;
+  color: #888888;
+}
+
 .arrow-icon {
-  width: 50px;
-  height: 50px;
-  opacity: 0.2;
-}
-.footer-info {
-  margin-top: 80px;
-  justify-content: center;
-}
-.copyright {
-  font-size: 22px;
-  color: #ccc;
+  width: 32px;
+  height: 32px;
+  opacity: 0.3;
 }
 </style>

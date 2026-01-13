@@ -1,0 +1,138 @@
+<template>
+  <div class="weather-page">
+    <!-- 顶部天气信息 -->
+    <div class="header">
+      <div class="location">
+        <image class="location-icon" src="/app/assets/images/icon/weather-location.png"></image>
+        <text class="location-text">{{weatherData.location}}</text>
+      </div>
+      <text class="temperature">{{weatherData.temperature}}°C</text>
+      <text class="date">{{weatherData.date}}</text>
+    </div>
+
+    <!-- 详细信息卡片 -->
+    <div class="details-card">
+      <div class="detail-item" for="{{weatherData.details}}">
+        <image class="detail-icon" src="{{$item.icon}}"></image>
+        <text class="detail-label">{{$item.label}}</text>
+        <text class="detail-value">{{$item.value}}</text>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+export default {
+  data() {
+    return {
+      weatherData: {
+        location: '北京',
+        temperature: 5,
+        date: '星期四, 2026-01-08',
+        details: [
+          {
+            label: '相对湿度',
+            value: '46',
+            icon: '/app/assets/images/icon/weather-humidity.png'
+          },
+          {
+            label: '风速, 公里/小时',
+            value: '8.4km/h',
+            icon: '/app/assets/images/icon/weather-wind.png'
+          },
+          {
+            label: '天气状况',
+            value: '晴',
+            icon: '/app/assets/images/icon/weather-condition.png'
+          },
+          {
+            label: '气压',
+            value: '2级',
+            icon: '/app/assets/images/icon/weather-pressure.png'
+          }
+        ]
+      }
+    };
+  },
+};
+</script>
+
+<style lang="less">
+.weather-page {
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  background: linear-gradient(to bottom, #007bff, #66b2ff);
+  padding: 40px 20px;
+}
+
+.header {
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  color: #ffffff;
+}
+
+.location {
+  align-items: center;
+  margin-bottom: 80px;
+}
+
+.location-icon {
+  width: 32px;
+  height: 32px;
+  margin-right: 10px;
+}
+
+.location-text {
+  font-size: 36px;
+  color: #ffffff;
+}
+
+.temperature {
+  font-size: 180px;
+  font-weight: 200;
+  color: #ffffff;
+}
+
+.date {
+  font-size: 32px;
+  color: #ffffff;
+  margin-top: 10px;
+  margin-bottom: 80px;
+}
+
+.details-card {
+  width: 100%;
+  background-color: rgba(255, 255, 255, 0.9);
+  border-radius: 30px;
+  padding: 40px 20px;
+  flex-wrap: wrap;
+  justify-content: space-around;
+}
+
+.detail-item {
+  width: 50%;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 40px;
+}
+
+.detail-icon {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 10px;
+}
+
+.detail-label {
+  font-size: 24px;
+  color: #666666;
+}
+
+.detail-value {
+  font-size: 28px;
+  color: #333333;
+  font-weight: bold;
+  margin-top: 5px;
+}
+</style>

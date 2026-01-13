@@ -26,6 +26,33 @@
       },
       "app/pages/Feedback": {
         "component": "index"
+      },
+      "app/pages/Tools/PowerSaveHelper": {
+        "component": "index"
+      },
+      "app/pages/Tools/Barrage": {
+        "component": "index"
+      },
+      "app/pages/Tools/SonicDust": {
+        "component": "index"
+      },
+      "app/pages/Tools/Weather": {
+        "component": "index"
+      },
+      "app/pages/Tools/Pedometer": {
+        "component": "index"
+      },
+      "app/pages/Tools/Benchmark": {
+        "component": "index"
+      },
+      "app/pages/Tools/PowerSave": {
+        "component": "index"
+      },
+      "app/pages/Tools/Bookkeeping": {
+        "component": "index"
+      },
+      "app/pages/Tools/Recipes": {
+        "component": "index"
       }
     },
     "widgets": {
@@ -60,6 +87,33 @@
       },
       "app/pages/Feedback": {
         "titleBarText": "意见反馈"
+      },
+      "app/pages/Tools/PowerSaveHelper": {
+        "titleBarText": "省电助手"
+      },
+      "app/pages/Tools/Barrage": {
+        "titleBarText": "轻便弹幕"
+      },
+      "app/pages/Tools/SonicDust": {
+        "titleBarText": "声波除尘"
+      },
+      "app/pages/Tools/Weather": {
+        "titleBarText": "天气"
+      },
+      "app/pages/Tools/Pedometer": {
+        "titleBarText": "计步"
+      },
+      "app/pages/Tools/Benchmark": {
+        "titleBarText": "测评"
+      },
+      "app/pages/Tools/PowerSave": {
+        "titleBarText": "省电"
+      },
+      "app/pages/Tools/Bookkeeping": {
+        "titleBarText": "记账"
+      },
+      "app/pages/Tools/Recipes": {
+        "titleBarText": "菜谱"
       }
     }
   }

@@ -18,22 +18,28 @@ export default {
     return {
       tabList: [
         {
-          tid: 'Home',
+          tid: 'home',
           text: '首页',
-          icon: '/app/assets/images/material-symbols--home-outline-rounded.png',
-          selectedIcon: '/app/assets/images/material-symbols--home-outline-rounded (2).png',
+          icon: '/app/assets/images/home-inactive.png', // 请替换为您的首页未选中图标
+          selectedIcon: '/app/assets/images/home-active.png', // 请替换为您的首页选中图标
         },
         {
-          tid: 'Category',
-          text: '分类',
-          icon: '/app/assets/images/oui--vis-tag-cloud (1).png',
-          selectedIcon: '/app/assets/images/oui--vis-tag-cloud.png',
+          tid: 'weather',
+          text: '天气',
+          icon: '/app/assets/images/weather-inactive.png', // 请替换为您的天气未选中图标
+          selectedIcon: '/app/assets/images/weather-active.png', // 请替换为您的天气选中图标
         },
         {
-          tid: 'Me',
+          tid: 'quotes',
+          text: '语录',
+          icon: '/app/assets/images/quotes-inactive.png', // 请替换为您的语录未选中图标
+          selectedIcon: '/app/assets/images/quotes-active.png', // 请替换为您的语录选中图标
+        },
+        {
+          tid: 'me',
           text: '我的',
-          icon: '/app/assets/images/bx--user.png',
-          selectedIcon: '/app/assets/images/bx--user (1).png',
+          icon: '/app/assets/images/user-inactive.png', // 请替换为您的我的未选中图标
+          selectedIcon: '/app/assets/images/user-active.png', // 请替换为您的我的选中图标
         },
       ],
     };
@@ -54,7 +60,7 @@ export default {
   left: 0;
   width: 100%;
   height: 100px; /* 高度容纳图标+文字 */
-  background-color: #000000;
+  background-color: #ffffff;
   border-top: 1px solid #eeeeee;
   .flex-box-mixins(row, space-around, center);
 }
@@ -66,7 +72,6 @@ export default {
 }
 
 .icon {
-  display: none;
   width: 48px;
   height: 48px;
 }
@@ -78,6 +83,6 @@ export default {
 }
 
 .active {
-  color: #ffffff;
+  color: #007bff; // 蓝色高亮
 }
 </style>

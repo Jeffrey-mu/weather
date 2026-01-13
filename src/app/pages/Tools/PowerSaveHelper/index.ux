@@ -1,0 +1,324 @@
+<template>
+  <div class="powersave-page">
+    <!-- 手机信息卡片 -->
+    <div class="info-card">
+      <text class="card-title">手机信息</text>
+      <div class="device-main-info">
+        <image class="device-icon" src="/app/assets/images/icon/powersave-device.png"></image>
+        <div class="device-text">
+          <text class="device-brand">{{deviceInfo.brand}}</text>
+          <text class="device-os">android {{deviceInfo.versionName}}</text>
+        </div>
+      </div>
+      <div class="device-stats">
+        <div class="stat-item">
+          <text class="stat-value">{{deviceInfo.screenWidth}}</text>
+          <text class="stat-label">屏幕宽度</text>
+        </div>
+        <div class="stat-item">
+          <text class="stat-value">{{deviceInfo.screenHeight}}</text>
+          <text class="stat-label">屏幕高度</text>
+        </div>
+        <div class="stat-item">
+          <text class="stat-value">{{deviceInfo.language}}</text>
+          <text class="stat-label">系统语言</text>
+        </div>
+      </div>
+    </div>
+
+    <!-- 省电功能卡片 -->
+    <div class="actions-card">
+      <text class="card-title">开启省电</text>
+      <div class="action-icons">
+        <div class="action-item" onclick="onActionClick('蓝牙')">
+          <div class="icon-background {{ powerStates.bluetooth ? ' active' : '' }}">
+            <image class="action-icon" src="/app/assets/images/icon/tools/bluetooh.png"></image>
+          </div>
+          <text class="action-label">蓝牙</text>
+        </div>
+        <div class="action-item" onclick="onActionClick('亮度')">
+          <div class="icon-background {{ powerStates.brightness ? ' active' : '' }}">
+            <image class="action-icon" src="/app/assets/images/icon/tools/brightness.png"></image>
+          </div>
+          <text class="action-label">亮度</text>
+        </div>
+        <div class="action-item" onclick="onActionClick('音量')">
+          <div class="icon-background {{ powerStates.volume ? ' active' : '' }}">
+            <image class="action-icon" src="/app/assets/images/icon/tools/volume.png"></image>
+          </div>
+          <text class="action-label">音量</text>
+        </div>
+      </div>
+      <div class="action-links">
+        <div class="link-item">
+          <image class="link-image" src="/app/assets/images/powersave-tips.jpg"></image>
+          <text class="link-text">省电技巧</text>
+        </div>
+        <div class="link-item">
+          <image class="link-image" src="/app/assets/images/powersave-maintenance.jpg"></image>
+          <text class="link-text">电池保养</text>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import device from '@system.device';
+import prompt from '@system.prompt';
+import brightness from '@system.brightness';
+import bluetooth from '@system.bluetooth';
+import volume from '@system.volume';
+
+export default {
+  data() {
+    return {
+      deviceInfo: {
+        brand: 'vivo',
+        versionName: '11',
+        screenWidth: '1080',
+        screenHeight: '2340',
+        language: 'zh'
+      },
+      powerStates: {
+        bluetooth: false, // 默认关闭
+        brightness: true, // 默认正常亮度
+        volume: true // 默认有音量
+      }
+    };
+  },
+  onInit() {
+    this.getDeviceInfo();
+    this.checkInitialBrightness();
+    this.checkInitialBluetoothState();
+  },
+  getDeviceInfo() {
+    const that = this;
+    device.getInfo({
+      success: function(data) {
+        that.deviceInfo = {
+          brand: data.brand,
+          versionName: data.osVersionName,
+          screenWidth: data.screenWidth,
+          screenHeight: data.screenHeight,
+          language: data.language
+        };
+      },
+      fail: function(data, code) {
+        console.log(`handling fail, code = ${code}`);
+      }
+    });
+  },
+  checkInitialBrightness() {
+    const that = this;
+    brightness.getValue({
+      success: function(data) {
+        // 亮度值范围为 0-255，如果亮度大于128，则认为是非省电模式
+        that.powerStates.brightness = data.value > 128;
+      }
+    });
+  },
+  checkInitialBluetoothState() {
+    const that = this;
+    bluetooth.getAdapterState({
+      success: function(data) {
+        this.powerStates.bluetooth = data.available
+        // data.available: 蓝牙适配器是否可用（即手机蓝牙是否打开）
+        // data.discovering: 是否正在搜索设备
+        console.log(`蓝牙状态: 可用=${data.available}, 搜索中=${data.discovering}`);
+        if (!data.available) {
+          prompt.showToast({ message: '请先开启手机蓝牙' });
+        }
+      },
+      fail: function(data, code) {
+        console.log(`获取失败, 错误码 = ${code}`);
+      }
+    })
+  },
+  onActionClick(action) {
+    switch (action) {
+      case '亮度':
+        // 亮度值范围为 0-255
+        const targetValue = this.powerStates.brightness ? 51 : 204; // 20% or 80%
+        const message = this.powerStates.brightness ? '屏幕亮度已调暗' : '屏幕亮度已调亮';
+        brightness.setValue({
+          value: targetValue,
+          success: () => {
+            this.powerStates.brightness = !this.powerStates.brightness;
+          },
+          fail: (data, code) => {
+          }
+        });
+        break;
+      case '蓝牙':
+        if (this.powerStates.bluetooth) {
+          bluetooth.closeAdapter({
+            operateAdapter: true,
+            success: () => {
+              this.powerStates.bluetooth = false;
+            },
+            fail: (data, code) => {
+            }
+          });
+        } else {
+          bluetooth.openAdapter({
+            operateAdapter: true,
+            success: () => {
+              this.powerStates.bluetooth = true;
+            },
+            fail: (data, code) => {
+            }
+          });
+        }
+        break;
+      case '音量':
+        const targetVolume = this.powerStates.volume ? 0.0 : 0.7; // 音量范围 0.0 - 1.0
+        const volumeMessage = this.powerStates.volume ? '已静音' : '已取消静音';
+        volume.setMediaValue({
+          value: targetVolume,
+          success: () => {
+            this.powerStates.volume = !this.powerStates.volume;
+            prompt.showToast({ message: volumeMessage });
+          },
+          fail: (data, code) => {
+            console.log(`setMediaValue fail, code = ${code}`);
+            prompt.showToast({ message: '音量设置失败' });
+          }
+        });
+        break;
+    }
+  }
+};
+</script>
+
+<style lang="less">
+.powersave-page {
+  flex: 1;
+  flex-direction: column;
+  background-color: #f7f8fa;
+  padding: 20px;
+}
+
+.info-card, .actions-card {
+  width: 100%;
+  background-color: #ffffff;
+  border-radius: 20px;
+  padding: 30px;
+  margin-bottom: 20px;
+  flex-direction: column;
+}
+
+.card-title {
+  font-size: 32px;
+  font-weight: bold;
+  color: #333333;
+  margin-bottom: 30px;
+}
+
+/* 手机信息卡片 */
+.device-main-info {
+  align-items: center;
+  justify-content: center; /* 水平居中 */
+  margin-bottom: 40px;
+}
+
+.device-icon {
+  width: 100px;
+  height: 100px;
+  margin-right: 30px;
+}
+
+.device-text {
+  flex-direction: column;
+}
+
+.device-brand {
+  font-size: 36px;
+  color: #333;
+}
+
+.device-os {
+  font-size: 28px;
+  color: #888;
+}
+
+.device-stats {
+  justify-content: space-around;
+}
+
+.stat-item {
+  flex-direction: column;
+  align-items: center;
+}
+
+.stat-value {
+  font-size: 32px;
+  color: #007bff;
+  font-weight: bold;
+}
+
+.stat-label {
+  font-size: 24px;
+  color: #888;
+  margin-top: 10px;
+}
+
+/* 省电功能卡片 */
+.action-icons {
+  justify-content: space-around;
+  margin-bottom: 30px;
+}
+
+.action-item {
+  flex-direction: column;
+  align-items: center;
+}
+
+.icon-background {
+  width: 120px;
+  height: 120px;
+  border-radius: 60px;
+  margin-bottom: 15px;
+  background-color: #f0f0f0; /* 灰色背景 */
+  justify-content: center;
+  align-items: center;
+}
+
+.powersave-page .active {
+  background-color: #007bff; /* 蓝色背景 */
+}
+
+.action-icon {
+  width: 60px;
+  height: 60px;
+}
+
+.action-label {
+  font-size: 28px;
+  color: #666;
+}
+
+.action-links {
+  justify-content: space-between;
+}
+
+.link-item {
+  width: 48%;
+  position: relative;
+}
+
+.link-image {
+  width: 100%;
+  height: 150px;
+  border-radius: 15px;
+}
+
+.link-text {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  font-size: 28px;
+  color: #ffffff;
+  font-weight: bold;
+}
+</style>

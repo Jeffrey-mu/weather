@@ -1,18 +1,22 @@
 <import name="bottom-nav" src="../../components/BottomNav"></import>
 <import name="home-view" src="../../components/views/Home"></import>
-<import name="category-view" src="../../components/views/Category"></import>
+<import name="weather-view" src="../../components/views/Weather"></import>
+<import name="quotes-view" src="../../components/views/Quotes"></import>
 <import name="me-view" src="../../components/views/Me"></import>
 
 <template>
   <div class="app-shell">
     <!-- 动态内容区域 -->
-    <block if="{{currentView === 'Home'}}">
+    <block if="{{currentView === 'home'}}">
       <home-view></home-view>
     </block>
-    <block elif="{{currentView === 'Category'}}">
-      <category-view></category-view>
+    <block elif="{{currentView === 'weather'}}">
+      <weather-view></weather-view>
     </block>
-    <block elif="{{currentView === 'Me'}}">
+    <block elif="{{currentView === 'quotes'}}">
+      <quotes-view></quotes-view>
+    </block>
+    <block elif="{{currentView === 'me'}}">
       <me-view></me-view>
     </block>
 
@@ -24,9 +28,9 @@
 <script>
   export default {
     private: {
-      currentView: 'Home',
+      currentView: 'home',
       currentIndex: 0,
-      viewMap: ['Home', 'Category', 'Me']
+      viewMap: ['home', 'weather', 'quotes', 'me']
     },
     handleNavChange(evt) {
       this.currentView = this.viewMap[evt.detail.index];
@@ -39,6 +43,6 @@
   .app-shell {
     flex: 1;
     flex-direction: column;
+    padding-bottom: 120px; /* 给底部导航留出空间 */
   }
 </style>
-
