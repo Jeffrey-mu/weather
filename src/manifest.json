@@ -53,6 +53,9 @@
       },
       "app/pages/Tools/Recipes": {
         "component": "index"
+      },
+      "app/pages/Help": {
+        "component": "index"
       }
     },
     "widgets": {
@@ -114,6 +117,9 @@
       },
       "app/pages/Tools/Recipes": {
         "titleBarText": "菜谱"
+      },
+      "app/pages/Help": {
+        "titleBarText": "帮助中心"
       }
     }
   }

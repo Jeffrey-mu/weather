@@ -188,7 +188,9 @@
   }
   .main-title { font-size: 48px; font-weight: bold; color: #1a202c; }
   .sub-title { font-size: 26px; color: #718096; margin-top: 10px; }
-  
+  .quiz-menu {
+    flex-direction: column;  
+  }
   .menu-item {
     background-color: #ffffff;
     border-radius: 40px;

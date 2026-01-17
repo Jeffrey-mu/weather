@@ -1,32 +1,56 @@
 <template>
-  <div class="home-container">
-    <text class="header-title">百宝箱</text>
+  <div class="home">
+    <div class="hero">
+      <div class="hero-bg"></div>
+      <div class="hero-top">
+        <div class="hero-badge">
+          <text class="hero-badge-text">TOOLBOX</text>
+        </div>
+        <text class="hero-title">百宝箱</text>
+        <text class="hero-sub">常用工具一站直达</text>
+      </div>
 
-    <div class="section">
-      <text class="section-title">工具包</text>
-      <div class="tool-grid">
-        <div class="tool-item" for="{{toolList}}" onclick="onToolClick($item)">
-          <image class="tool-icon" src="{{$item.icon}}"></image>
-          <text class="tool-name">{{$item.name}}</text>
+      <div class="device-card">
+        <div class="device-left">
+          <div class="device-icon-wrap">
+            <image class="device-icon" src="/app/assets/images/icon/powersave-device.png"></image>
+          </div>
+          <div class="device-meta">
+            <text class="device-model">{{deviceInfo.model}}</text>
+            <text class="device-label">设备型号</text>
+          </div>
+        </div>
+        <div class="device-right">
+          <div class="device-chip">
+            <text class="device-chip-text">已连接</text>
+          </div>
         </div>
       </div>
     </div>
 
     <div class="section">
-      <text class="section-title">我的手机信息</text>
-      <div class="device-info-card">
-        <image class="device-icon" src="/app/assets/images/icon/powersave-device.png"></image>
-        <div class="device-details">
-          <text class="device-model">{{deviceInfo.model}}</text>
-          <text class="device-label">设备型号</text>
-        </div>
-            </div>
-            </div>
+
+      <div class="tool-grid">
+        <div class="tool-item" for="{{toolList}}" onclick="onToolClick($item)">
+          <div class="tool-icon-wrap">
+            <image class="tool-icon" src="{{$item.icon}}"></image>
           </div>
+          <div class="tool-info">
+            <text class="tool-name">{{$item.name}}</text>
+            <text class="tool-sub">快速打开</text>
+          </div>
+          <div class="tool-arrow">
+            <text class="tool-arrow-text">›</text>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </template>
 
 <script>
 import router from '@system.router';
+import device from '@system.device';
 
 export default {
   data() {
@@ -47,6 +71,24 @@ export default {
       },
     };
   },
+  onInit() {
+    this.getDeviceInfo();
+  },
+  getDeviceInfo() {
+    const that = this;
+    if (device && typeof device.getInfo === 'function') {
+      device.getInfo({
+        success: function(data) {
+          that.deviceInfo = {
+            model: data.model || data.brand || '未知设备',
+          };
+        },
+        fail: function(data, code) {
+          console.log(`getDeviceInfo fail, code = ${code}`);
+        }
+      });
+    }
+  },
   onToolClick(tool) {
     router.push({
       uri: `/app/pages/Tools/${tool.id}`,
@@ -56,84 +98,211 @@ export default {
 </script>
 
 <style lang="less">
-.home-container {
+.home {
+  flex: 1;
+  width: 100%;
   flex-direction: column;
-  padding: 20px;
-  background-color: #f7f8fa; /* Light gray background */
+  background-color: #f7f9fc;
 }
 
-.header-title {
-  font-size: 48px;
-  font-weight: bold;
-  margin-left: 20px;
-  margin-top: 40px;
-  margin-bottom: 20px;
+.hero {
+  width: 100%;
+  padding: 70px 40px 34px;
+  border-bottom-left-radius: 70px;
+  border-bottom-right-radius: 70px;
+  background-color: #4a90e2;
 }
 
-.section {
+.hero-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-bottom-left-radius: 70px;
+  border-bottom-right-radius: 70px;
+  background-color: #4a90e2;
+  opacity: 1;
+}
+
+.hero-top {
   flex-direction: column;
-  margin-top: 30px;
 }
 
-.section-title {
-  font-size: 32px;
+.hero-badge {
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 22px;
+  background-color: rgba(255, 255, 255, 0.18);
+  align-self: flex-start;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.hero-badge-text {
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 22px;
+  letter-spacing: 1px;
+}
+
+.hero-title {
+  color: #ffffff;
+  font-size: 60px;
   font-weight: bold;
-  color: #333333;
-  margin-left: 20px;
-  margin-bottom: 20px;
 }
 
-.tool-grid {
-  flex-wrap: wrap;
-  justify-content: space-between;
-}
-
-.tool-item {
-  width: 48%;
-  height: 120px;
-  background-color: #ffffff;
-  border-radius: 20px;
-  margin-bottom: 20px;
-  padding: 20px;
-  align-items: center;
-  justify-content: space-between; /* 左右布局 */
-}
-
-.tool-icon {
-  width: 64px;
-  height: 64px;
-  margin-right: 20px;
-}
-
-.tool-name {
+.hero-sub {
+  color: rgba(255, 255, 255, 0.92);
   font-size: 28px;
-  color: #333333;
+  margin-top: 14px;
 }
 
-.device-info-card {
-  background-color: #ffffff;
-  border-radius: 20px;
-  padding: 40px;
+.device-card {
+  margin-top: 34px;
+  background-color: rgba(255, 255, 255, 0.14);
+  border-radius: 32px;
+  padding: 28px;
+  justify-content: space-between;
   align-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.device-left {
+  align-items: center;
+}
+
+.device-icon-wrap {
+  width: 72px;
+  height: 72px;
+  border-radius: 36px;
+  background-color: rgba(255, 255, 255, 0.22);
+  justify-content: center;
+  align-items: center;
+  margin-right: 18px;
 }
 
 .device-icon {
-  width: 80px;
-  height: 80px;
-  margin-right: 30px;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
 }
 
-.device-details {
+.device-meta {
   flex-direction: column;
 }
 
 .device-model {
-  font-size: 32px;
-  color: #007bff;
+  color: #ffffff;
+  font-size: 34px;
+  font-weight: bold;
 }
 
 .device-label {
+  color: rgba(255, 255, 255, 0.85);
   font-size: 24px;
-  color: #888888;
+  margin-top: 6px;
+}
+
+.device-right {
+  align-items: center;
+}
+
+.device-chip {
+  height: 46px;
+  padding: 0 18px;
+  border-radius: 23px;
+  background-color: rgba(255, 255, 255, 0.18);
+  justify-content: center;
+  align-items: center;
+}
+
+.device-chip-text {
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 24px;
+}
+
+.section {
+  padding: 30px 30px 40px;
+}
+
+.section-head {
+  padding: 0 10px;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 18px;
+}
+
+.section-title {
+  font-size: 34px;
+  font-weight: bold;
+  color: #1a202c;
+}
+
+.section-desc {
+  font-size: 24px;
+  color: #718096;
+}
+
+.tool-grid {
+  width: 100%;
+  flex-direction: column;
+}
+
+.tool-item {
+  background-color: #ffffff;
+  border-radius: 26px;
+  padding: 26px 22px;
+  margin-bottom: 18px;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.05);
+}
+
+.tool-icon-wrap {
+  width: 76px;
+  height: 76px;
+  border-radius: 22px;
+  background-color: #f0f5ff;
+  justify-content: center;
+  align-items: center;
+  margin-right: 18px;
+}
+
+.tool-icon {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+}
+
+.tool-info {
+  flex: 1;
+  flex-direction: column;
+}
+
+.tool-name {
+  font-size: 30px;
+  color: #2d3748;
+  font-weight: bold;
+}
+
+.tool-sub {
+  font-size: 24px;
+  color: #a0aec0;
+  margin-top: 8px;
+}
+
+.tool-arrow {
+  width: 40px;
+  height: 40px;
+  border-radius: 20px;
+  background-color: #f7fafc;
+  justify-content: center;
+  align-items: center;
+}
+
+.tool-arrow-text {
+  font-size: 34px;
+  color: #a0aec0;
+  margin-top: -2px;
 }
 </style>

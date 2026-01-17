@@ -34,6 +34,7 @@
 <script>
 import router from '@system.router';
 import prompt from '@system.prompt';
+import shortcut from '@system.shortcut';
 
 export default {
   data() {
@@ -54,6 +55,47 @@ export default {
       ]
     };
   },
+  addToDesktop() {
+    if (!shortcut) {
+      prompt.showToast({ message: '当前环境不支持添加桌面' });
+      return;
+    }
+
+    if (typeof shortcut.hasInstalled === 'function') {
+      shortcut.hasInstalled({
+        success: (ret) => {
+          if (ret && ret.installed) {
+            prompt.showToast({ message: '已添加到桌面' });
+            return;
+          }
+          this.installShortcut();
+        },
+        fail: () => {
+          this.installShortcut();
+        }
+      });
+      return;
+    }
+
+    this.installShortcut();
+  },
+
+  installShortcut() {
+    if (typeof shortcut.install !== 'function') {
+      prompt.showToast({ message: '当前版本不支持添加桌面' });
+      return;
+    }
+
+    shortcut.install({
+      success: () => {
+        prompt.showToast({ message: '已添加到桌面' });
+      },
+      fail: (data, code) => {
+        prompt.showToast({ message: `添加失败(${code})` });
+      }
+    });
+  },
+
   onItemClick(id) {
     switch (id) {
       case 'privacy':
@@ -63,9 +105,13 @@ export default {
         router.push({ uri: '/app/pages/Agreement' });
         break;
       case 'feedback':
-      case 'desktop':
+        router.push({ uri: '/app/pages/Feedback' });
+        break;
       case 'help':
-        prompt.showToast({ message: '功能待开发' });
+        router.push({ uri: '/app/pages/Help' });
+        break;
+      case 'desktop':
+        this.addToDesktop();
         break;
       default:
         break;

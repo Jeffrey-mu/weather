@@ -54,6 +54,9 @@
       },
       "app/pages/Tools/Recipes": {
         "component": "index"
+      },
+      "app/pages/Help": {
+        "component": "index"
       }
     },
     "widgets": {
@@ -116,6 +119,9 @@
       },
       "app/pages/Tools/Recipes": {
         "titleBarText": "菜谱"
+      },
+      "app/pages/Help": {
+        "titleBarText": "帮助中心"
       }
     }
   },
@@ -161,12 +167,15 @@
     },
     {
       "name": "system.battery"
+    },
+    {
+      "name": "system.shortcut"
     }
   ],
   "packageInfo": {
     "originType": "quickapp-ide",
     "toolkit": "2.0.6-beta.1",
-    "timeStamp": "2026-01-16T06:56:55.797Z",
+    "timeStamp": "2026-01-17T08:11:15.340Z",
     "node": "v16.13.0",
     "platform": "darwin",
     "arch": "x64"
