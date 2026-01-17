@@ -2,7 +2,7 @@
   <div class="me-page">
     <!-- 用户信息 -->
     <div class="user-info-card">
-      <image class="avatar" src="/app/assets/images/icon/me-avatar.png"></image>
+      <image class="avatar" src="/app/assets/images/icon/user-nm.png"></image>
       <div class="user-details">
         <text class="user-name">{{userInfo.name}}</text>
         <text class="user-id">ID: {{userInfo.id}}</text>
@@ -24,7 +24,7 @@
         </div>
         <div class="item-right">
           <text class="item-subtext" if="{{$item.subtext}}">{{$item.subtext}}</text>
-          <image class="arrow-icon" else src="/app/assets/images/icon/me-arrow-right.png"></image>
+          <image class="arrow-icon" else src="/app/assets/images/lsicon--right-outline.png"></image>
         </div>
       </div>
     </div>
@@ -45,12 +45,12 @@ export default {
       },
       icp: '津ICP备2025030272号-1K',
       menuItems: [
-        { id: 'feedback', text: '投诉反馈', icon: '/app/assets/images/icon/me-feedback.png' },
-        { id: 'desktop', text: '添加桌面', icon: '/app/assets/images/icon/me-desktop.png' },
-        { id: 'help', text: '帮助中心', icon: '/app/assets/images/icon/me-help.png' },
-        { id: 'privacy', text: '隐私政策', icon: '/app/assets/images/icon/me-privacy.png' },
-        { id: 'agreement', text: '用户协议', icon: '/app/assets/images/icon/me-agreement.png' },
-        { id: 'version', text: '版本信息', icon: '/app/assets/images/icon/me-version.png', subtext: 'v2.0.60-v' }
+        { id: 'feedback', text: '投诉反馈', icon: '/app/assets/svg/hugeicons--complaint.svg' },
+        { id: 'desktop', text: '添加桌面', icon: '/app/assets/svg/lineicons--phone.svg' },
+        { id: 'help', text: '帮助中心', icon: '/app/assets/svg/material-symbols--help-outline.svg' },
+        { id: 'privacy', text: '隐私政策', icon: '/app/assets/svg/simple-line-icons--doc.svg' },
+        { id: 'agreement', text: '用户协议', icon: '/app/assets/svg/material-symbols-light--docs-outline.svg' },
+        { id: 'version', text: '版本信息', icon: '/app/assets/svg/stash--version.svg', subtext: 'v2.0.60-v' }
       ]
     };
   },
@@ -146,6 +146,7 @@ export default {
 }
 
 .item-icon {
+  object-fit: contain;
   width: 40px;
   height: 40px;
   margin-right: 20px;

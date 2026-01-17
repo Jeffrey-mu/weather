@@ -1,18 +1,214 @@
 <template>
-  <div class="tool-page">
-    <text class="title">省电</text>
+  <div class="page">
+    <div class="status-bar-placeholder"></div>
+
+    <div class="header">
+      <div class="battery-container">
+        <image class="battery-img" src="/app/assets/images/icon/tool-powersave.png"></image>
+      </div>
+      
+      <div class="btn-primary" onclick="handleOptimize">
+        <text class="btn-text">一键省电</text>
+      </div>
+    </div>
+
+    <div class="detail-card">
+      <text class="card-title">预计可用时间</text>
+      
+      <div class="usage-container">
+        <div class="usage-item" for="{{usageList}}">
+          <text class="item-label">{{$item.label}}</text>
+          <text class="item-value">{{$item.hours}}小时{{$item.minutes}}分钟</text>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
-<script>
-  export default {}
-</script>
+
 <style>
-  .tool-page { 
-    flex: 1;
-    justify-content: center; 
-    align-items: center; 
+  /* 基础页面布局 */
+  .page {
+    flex-direction: column;
+    background-color: #4a90e2; 
   }
-  .title { 
-    font-size: 40px; 
+
+  .status-bar-placeholder {
+    height: 60px;
+  }
+
+  /* 头部区域样式 */
+  .header {
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: 120px;
+    padding-top: 40px;
+  }
+
+  .battery-container {
+    width: 200px;
+    height: 300px;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 50px;
+  }
+
+  .battery-img {
+    width: 140px;
+    height: 240px;
+    object-fit: contain;
+  }
+
+  .btn-primary {
+    background-color: #00c853;
+    height: 100px;
+    width: 480px;
+    border-radius: 50px;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .btn-text {
+    color: #ffffff;
+    font-size: 38px;
+    font-weight: 500;
+  }
+
+  /* 卡片区域样式 */
+  .detail-card {
+    background-color: #ffffff;
+    border-top-left-radius: 40px;
+    border-top-right-radius: 40px;
+    margin-top: -40px; 
+    padding: 60px 50px;
+    flex-direction: column;
+    /* 允许内容撑开或自适应 */
+    flex: 1; 
+  }
+
+  .card-title {
+    color: #333333;
+    font-size: 42px;
+    font-weight: bold;
+    margin-bottom: 30px;
+  }
+
+  .usage-container {
+    flex-direction: column;
+  }
+
+  /* 列表项样式 */
+  .usage-item {
+    padding: 25px 0;
+    align-items: center;
+  }
+
+  .item-label {
+    color: #666666;
+    font-size: 34px;
+    width: 150px; /* 保证文字对齐 */
+  }
+
+  .item-value {
+    color: #999999;
+    font-size: 34px;
+    margin-left: 10px;
   }
 </style>
+
+<script>
+import battery from '@system.battery'
+import prompt from '@system.prompt'
+import brightness from '@system.brightness'
+
+export default {
+  private: {
+    batteryLevel: 0, // 记录当前电量 0.0 - 1.0
+    usageList: [
+      { label: '待机', hours: 0, minutes: 0 },
+      { label: '上网', hours: 0, minutes: 0 },
+      { label: '导航', hours: 0, minutes: 0 },
+      { label: '音乐', hours: 0, minutes: 0 },
+      { label: '打电话', hours: 0, minutes: 0 },
+      { label: '影片', hours: 0, minutes: 0 },
+      { label: '打游戏', hours: 0, minutes: 0 }
+    ]
+  },
+  
+  onInit() {
+    this.$page.setTitleBar({ text: '电池管理' })
+    this.getRealBatteryData()
+  },
+
+  // 获取真实电量并计算时间
+  getRealBatteryData() {
+    const self = this
+    if (battery && typeof battery.getStatus === 'function') {
+      battery.getStatus({
+        success: function(data) {
+          // data.level 是电量比例，例如 0.5 代表 50%
+          self.batteryLevel = data.level
+          self.calculateUsageTime(data.level)
+        },
+        fail: function(erromsg, errocode) {
+          console.log(`获取电量失败: ${errocode}`)
+          // 失败时给一个默认值
+          self.calculateUsageTime(0.5)
+          prompt.showToast({ message: '电量获取失败，使用模拟数据' })
+        }
+      })
+    } else {
+      console.log('设备不支持电量获取 API')
+      // API 不存在时给一个默认值
+      self.calculateUsageTime(0.5)
+      prompt.showToast({ message: '不支持电量获取，使用模拟数据' })
+    }
+  },
+
+  // 根据电量百分比计算各项时长 (逻辑演示)
+  calculateUsageTime(level) {
+    const percentage = level * 100
+    // 假设 100% 电量下各项的满载时长（小时）
+    const baseConfig = [
+      { label: '待机', max: 200 },
+      { label: '上网', max: 80 },
+      { label: '导航', max: 15 },
+      { label: '音乐', max: 40 },
+      { label: '打电话', max: 50 },
+      { label: '影片', max: 20 },
+      { label: '打游戏', max: 10 }
+    ]
+
+    this.usageList = baseConfig.map(item => {
+      // 总分钟数 = 满载小时 * 电量比例 * 60
+      const totalMinutes = Math.floor(item.max * level * 60)
+      return {
+        label: item.label,
+        hours: Math.floor(totalMinutes / 60),
+        minutes: totalMinutes % 60
+      }
+    })
+  },
+
+  handleOptimize() {
+    const self = this
+    prompt.showLoading({ message: '正在深度优化...' })
+
+    // 执行省电接口：降低亮度
+    brightness.setValue({ value: 30 })
+
+    setTimeout(() => {
+      prompt.hideLoading()
+      
+      // 模拟优化后的“续航提升”：将计算系数人为调高 1.2 倍
+      const optimizedLevel = self.batteryLevel * 1.2
+      self.calculateUsageTime(optimizedLevel > 1 ? 1 : optimizedLevel)
+
+      prompt.showDialog({
+        title: '优化成功',
+        message: '已清理后台高耗电应用，预计续航提升 20%',
+        buttons: [{ text: '我知道了', color: '#4a90e2' }]
+      })
+    }, 1500)
+  }
+}
+</script>

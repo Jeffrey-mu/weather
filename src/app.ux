@@ -9,7 +9,6 @@ const $apis = require('./app/helper/apis').default
 const hook2global = global.__proto__ || global
 hook2global.$utils = $utils
 hook2global.$apis = $apis
-
 export default {
   onCreate() {}
 }

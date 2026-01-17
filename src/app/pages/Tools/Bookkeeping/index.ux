@@ -1,18 +1,218 @@
 <template>
-  <div class="tool-page">
-    <text class="title">记账</text>
+  <div class="page-container">
+    <div class="header">
+      <text class="month-text">2026年1月</text>
+      <div class="stat-card">
+        <text class="stat-label">本月结余</text>
+        <text class="stat-balance">{{ totalBalance }}</text>
+        <div class="stat-detail">
+          <div class="detail-item">
+            <text class="detail-label">本月收入</text>
+            <text class="detail-value income">{{ totalIn }}</text>
+          </div>
+          <div class="detail-item">
+            <text class="detail-label">本月支出</text>
+            <text class="detail-value expense">{{ totalOut }}</text>
+          </div>
+        </div>
+      </div>
+      <div class="add-btn" onclick="showModal(true)">
+        <text class="add-btn-text">记一笔</text>
+      </div>
+    </div>
+
+    <list class="record-list">
+      <list-item type="record" for="{{records}}" class="record-item">
+        <text class="record-cat">{{$item.category}}</text>
+        <text class="record-amount {{$item.type==='in'?'income':'expense'}}">
+          {{$item.type==='in'?'+':'-'}}{{$item.amount}}
+        </text>
+      </list-item>
+    </list>
+
+    <div class="modal-mask" if="{{displayModal}}">
+      <div class="modal-content">
+        <div class="modal-header">
+          <text class="modal-title">记一笔</text>
+          <text class="close-x" onclick="showModal(false)">×</text>
+        </div>
+
+        <div class="tab-bar">
+          <text class="tab {{activeType === 'in' ? 'active-in' : ''}}" onclick="changeType('in')">收入</text>
+          <text class="tab {{activeType === 'out' ? 'active-out' : ''}}" onclick="changeType('out')">支出</text>
+        </div>
+
+        <div class="tag-grid">
+          <block for="cat in currentCategories">
+            <text class="tag {{selectedCat === cat ? 'tag-selected' : ''}}" 
+                  onclick="selectCat(cat)">{{cat}}</text>
+          </block>
+        </div>
+
+        <input id="amountInput" class="input-box" type="number" placeholder="0.00" 
+               value="{{inputAmount}}" onchange="updateAmount"></input>
+
+        <div class="save-button" onclick="saveRecord">
+          <text class="save-button-text">保存</text>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
+
 <script>
-  export default {}
+  import storage from '@system.storage'
+  import prompt from '@system.prompt'
+
+  export default {
+    data: {
+      displayModal: false,
+      activeType: 'in', // 'in' 或 'out'
+      selectedCat: '工资',
+      inputAmount: '',
+      records: [], // 格式: {type, category, amount, time}
+      totalIn: 0,
+      totalOut: 0,
+      totalBalance: 0,
+      categories: {
+        in: ['工资', '红包', '奖金', '理财', '兼职', '其他'],
+        out: ['餐饮', '购物', '交通', '娱乐', '医疗', '其他']
+      }
+    },
+    computed: {
+      currentCategories() {
+        return this.categories[this.activeType]
+      }
+    },
+    onInit() {
+      this.loadData()
+    },
+    showModal(visible) {
+      this.displayModal = visible
+      if (visible) {
+        this.inputAmount = ''
+        this.selectedCat = this.categories[this.activeType][0]
+      }
+    },
+    changeType(type) {
+      this.activeType = type
+      this.selectedCat = this.categories[type][0]
+    },
+    selectCat(cat) {
+      this.selectedCat = cat
+    },
+    updateAmount(e) {
+      this.inputAmount = e.value
+    },
+    // 持久化：保存记录
+    saveRecord() {
+      if (!this.inputAmount || isNaN(this.inputAmount)) {
+        prompt.showToast({ message: '请输入有效金额' })
+        return
+      }
+
+      const newRecord = {
+        type: this.activeType,
+        category: this.selectedCat,
+        amount: parseFloat(this.inputAmount).toFixed(2),
+        time: new Date().getTime()
+      }
+
+      this.records.unshift(newRecord) // 添加到列表首部
+      
+      // 写入存储
+      storage.set({
+        key: 'accounting_data',
+        value: JSON.stringify(this.records),
+        success: () => {
+          this.calculateStats()
+          this.showModal(false)
+          prompt.showToast({ message: '保存成功' })
+        }
+      })
+    },
+    // 持久化：读取记录
+    loadData() {
+      storage.get({
+        key: 'accounting_data',
+        success: (data) => {
+          if (data) {
+            this.records = JSON.parse(data)
+            this.calculateStats()
+          }
+        }
+      })
+    },
+    // 计算统计数据
+    calculateStats() {
+      let ti = 0, to = 0
+      this.records.forEach(item => {
+        const val = parseFloat(item.amount)
+        if (item.type === 'in') ti += val
+        else to += val
+      })
+      this.totalIn = ti.toFixed(2)
+      this.totalOut = to.toFixed(2)
+      this.totalBalance = (ti - to).toFixed(2)
+    }
+  }
 </script>
+
 <style>
-  .tool-page { 
-    flex: 1;
-    justify-content: center; 
-    align-items: center; 
+  .page-container { flex-direction: column; background-color: #f5f5f5; }
+  .header { background-color: #f7e17d; padding: 40px; flex-direction: column; align-items: center; }
+  .month-text { font-size: 40px; font-weight: bold; margin-bottom: 20px; }
+  
+  .stat-card {
+    width: 670px; background-color: #ffffff; border-radius: 30px;
+    padding: 40px; flex-direction: column; align-items: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
   }
-  .title { 
-    font-size: 40px; 
+  .stat-label { color: #666; font-size: 28px; }
+  .stat-balance { font-size: 80px; font-weight: bold; color: #333; margin: 10px 0; }
+  .stat-detail { width: 100%; justify-content: space-around; border-top: 1px solid #eee; padding-top: 20px; }
+  .detail-item { flex-direction: column; align-items: center; }
+  .detail-value { font-size: 32px; font-weight: bold; }
+  
+  .add-btn { margin-top: 30px; background-color: #e6ce5a; padding: 10px 40px; border-radius: 30px; }
+  .add-btn-text { font-size: 28px; color: #333; }
+
+  .record-list { flex: 1; padding: 20px; }
+  .record-item { background-color: #fff; margin-bottom: 10px; padding: 30px; border-radius: 15px; justify-content: space-between; }
+  .income { color: #2ecc71; }
+  .expense { color: #e74c3c; }
+
+  /* 弹窗样式 */
+  .modal-mask {
+    position: fixed; background-color: rgba(0,0,0,0.5);
+    top: 0; left: 0; right: 0; bottom: 0; justify-content: center; align-items: center;
   }
+  .modal-content {
+    width: 600px; background-color: #fff; border-radius: 40px; padding: 40px; flex-direction: column;
+  }
+  .modal-header { justify-content: space-between; align-items: center; margin-bottom: 30px; }
+  .modal-title { color: #3498db; font-size: 34px; }
+  .close-x { font-size: 50px; color: #999; }
+
+  .tab-bar { justify-content: center; margin-bottom: 30px; }
+  .tab { margin: 0 40px; font-size: 32px; padding-bottom: 10px; }
+  .active-in { color: #2ecc71; border-bottom: 4px solid #2ecc71; }
+  .active-out { color: #e74c3c; border-bottom: 4px solid #e74c3c; }
+
+  .tag-grid { flex-wrap: wrap; margin-bottom: 30px; }
+  .tag {
+    border: 1px solid #ddd; border-radius: 10px; padding: 10px 20px;
+    margin: 10px; font-size: 26px; color: #666;
+  }
+  .tag-selected { border-color: #3498db; color: #3498db; background-color: #ebf5fb; }
+
+  .input-box {
+    border: 1px solid #eee; height: 100px; border-radius: 20px;
+    padding: 0 30px; font-size: 40px; margin-bottom: 40px;
+  }
+  .save-button {
+    background-color: #3498db; height: 100px; border-radius: 50px;
+    justify-content: center; align-items: center;
+  }
+  .save-button-text { color: #fff; font-size: 36px; }
 </style>

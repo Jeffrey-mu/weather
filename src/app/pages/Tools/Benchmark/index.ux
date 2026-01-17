@@ -1,18 +1,300 @@
 <template>
-  <div class="tool-page">
-    <text class="title">测评</text>
+  <div class="eq-app">
+    <div class="list-page" if="{{state === 'list'}}">
+      <div class="header-section">
+        <text class="main-title">情商测评中心</text>
+        <text class="sub-title">请选择一个维度进行深度对话</text>
+      </div>
+      <div class="quiz-menu">
+        <div class="menu-item" for="{{(index, item) in quizList}}" onclick="startQuiz(index)">
+          <div class="menu-info">
+            <text class="menu-name">{{item.category}}</text>
+            <text class="menu-desc">{{item.questions.length}} 个场景对话</text>
+          </div>
+          <text class="enter-btn">进入</text>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-page" if="{{state === 'quiz'}}">
+      <div class="chat-header">
+        <text class="back-link" onclick="goHome">返回</text>
+        <text class="chat-title">{{activeQuiz.category}}</text>
+        <text class="chat-status">对话中...</text>
+      </div>
+
+      <list class="chat-list" id="chatList">
+        <list-item type="msg" for="{{chatHistory}}" class="chat-item">
+          <div class="msg-row bot" if="{{$item.type === 'bot'}}">
+            <div class="avatar bot-avt"><text>AI</text></div>
+            <div class="bubble bot-bubble">
+              <text class="msg-text">{{$item.content}}</text>
+            </div>
+          </div>
+          <div class="msg-row user" if="{{$item.type === 'user'}}">
+            <div class="bubble user-bubble">
+              <text class="msg-text">{{$item.content}}</text>
+            </div>
+          </div>
+        </list-item>
+      </list>
+
+      <div class="options-area" if="{{!isFinished}}">
+        <div class="opt-card" for="{{(idx, opt) in activeQuiz.questions[currentIndex].options}}" 
+             onclick="handleAnswer(opt)">
+          <text class="opt-label">{{opt.label}}</text>
+        </div>
+      </div>
+
+      <div class="result-card" if="{{isFinished}}">
+        <div class="result-header">
+          <text class="res-score">{{totalScore}}</text>
+          <text class="res-tag">Final Score</text>
+        </div>
+        <text class="res-title">{{resultData.title}}</text>
+        <text class="res-desc">{{resultData.desc}}</text>
+        <div class="res-advice">
+          <text class="advice-t">建议：</text>
+          <text class="advice-c">{{resultData.advice}}</text>
+        </div>
+        <div class="res-btns">
+          <text class="btn-back" onclick="goHome">返回首页</text>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
+
 <script>
-  export default {}
+  export default {
+    data: {
+      state: 'list', // list, quiz
+      currentIndex: 0,
+      totalScore: 0,
+      isFinished: false,
+      activeQuiz: null,
+      chatHistory: [],
+      resultData: {},
+      // 题目与判定逻辑分离并存入 DATA
+      quizList: [
+        {
+          category: "核心社交共情力",
+          questions: [
+            { text: "同事在会议上被批评，散会后遇到他你会？", options: [{label:"假装没看见避免尴尬", score:1}, {label:"一起吐槽领导出气", score:2}, {label:"简单关心并询问是否需分担", score:4}] },
+            { text: "朋友推荐一部你觉得极无聊的电影，你会？", options: [{label:"直接说电影太烂", score:1}, {label:"礼貌回应并聊聊别的", score:4}, {label:"违心跟风夸赞", score:2}] },
+            { text: "聚会中发现某位朋友一直沉默不语？", options: [{label:"不管他，继续聊自己的", score:1}, {label:"抛出他感兴趣的话题带他入场", score:4}, {label:"当众问他为什么不说话", score:2}] },
+            { text: "听到别人在背后议论你的一位好朋友？", options: [{label:"加入其中分享八卦", score:1}, {label:"默默离开不做表态", score:2}, {label:"温和打断或转移话题维护朋友", score:4}] },
+            { text: "在餐厅服务员不小心把汤洒在你的新衣服上？", options: [{label:"勃然大怒要求赔偿", score:1}, {label:"自认倒霉心情全毁", score:2}, {label:"表示没关系请对方处理一下", score:4}] },
+            { text: "当你发现最好的朋友有事瞒着你时？", options: [{label:"感到背叛并质问对方", score:1}, {label:"猜忌对方不再信任", score:2}, {label:"等待对方愿意说时倾听", score:4}] },
+            { text: "长辈在餐桌上反复说你并不认同的观念？", options: [{label:"当场反驳纠正", score:1}, {label:"表面迎合内心鄙视", score:2}, {label:"微笑倾听但不深究", score:4}] },
+            { text: "深夜接到朋友哭诉失恋的电话？", options: [{label:"觉得心烦想挂断", score:1}, {label:"劝对方别哭了没用", score:2}, {label:"耐心地听他发泄情绪", score:4}] },
+            { text: "你需要向团队传达一个大家都不喜欢的坏消息？", options: [{label:"推给上级说是上面的意思", score:1}, {label:"生硬宣布不解释", score:2}, {label:"说明难处并寻求大家理解", score:4}] },
+            { text: "看到路边有人发生争执，你的第一反应？", options: [{label:"凑过去看热闹", score:1}, {label:"心烦意乱快速离开", score:2}, {label:"若情况严重尝试报警或劝解", score:4}] }
+          ],
+          results: [
+            { min: 0, max: 15, title: "感知觉察者", desc: "你更关注自身边界，对他人的情感信号捕捉尚处于被动状态。", advice: "尝试在交流中增加“积极倾听”，多观察对方的眼神和肢体动作。" },
+            { min: 16, max: 30, title: "社交平衡手", desc: "你能够较好地处理人际关系，能在顾及他人感受的同时保持分寸。", advice: "你可以尝试更主动地引领社交气氛，发挥你的亲和力潜力。" },
+            { min: 31, max: 40, title: "共情大师", desc: "你拥有极佳的情感直觉，总能让他人感到被理解和接纳。", advice: "你是天然的心理疗愈者，但也要注意不要过度卷入他人的负面情绪。" }
+          ]
+        },
+        {
+          category: "情绪管理与抗压力",
+          questions: [
+            { text: "下班前被安排了紧急任务，第一反应？", options: [{label:"内心崩溃摔键盘", score:1}, {label:"冷静评估优先级按序处理", score:4}, {label:"边抱怨边消极怠工", score:2}] },
+            { text: "在重要演讲前感到极度焦虑？", options: [{label:"手忙脚乱心神不宁", score:1}, {label:"通过深呼吸快速调节", score:4}, {label:"硬着头皮上表现僵硬", score:2}] },
+            { text: "努力的工作被上司全盘否定？", options: [{label:"深受羞辱想辞职", score:1}, {label:"忍气吞声郁郁寡欢", score:2}, {label:"询问原因寻找改进方案", score:4}] },
+            { text: "在开车或排队时被别人无理插队？", options: [{label:"大声斥责爆发冲突", score:1}, {label:"内心诅咒表面忍着", score:2}, {label:"自嘲对方赶时间不破坏心情", score:4}] },
+            { text: "面对突如其来的经济损失，你会？", options: [{label:"陷入绝望无法工作", score:1}, {label:"疯狂责备自己或家人", score:2}, {label:"分析损失制定止损计划", score:4}] },
+            { text: "当你正在专注工作却被家人反复打扰？", options: [{label:"瞬间爆发怒吼", score:1}, {label:"压抑愤怒语气生硬", score:2}, {label:"平静告知稍后会陪他们", score:4}] },
+            { text: "在竞技游戏或比赛中输掉了？", options: [{label:"认为对手作弊或摔手柄", score:1}, {label:"感到沮丧很久走不出来", score:2}, {label:"总结复盘期待下次进步", score:4}] },
+            { text: "遇到无法解决的难题时？", options: [{label:"立刻放弃并自我怀疑", score:1}, {label:"焦虑打转不肯求助", score:2}, {label:"寻求专业建议尝试新方法", score:4}] },
+            { text: "被好朋友误解并拉黑了联系方式？", options: [{label:"也拉黑对方老死不相往来", score:1}, {label:"托人传话疯狂解释", score:2}, {label:"给双方空间等待合适契机澄清", score:4}] },
+            { text: "发现自己制定的年度目标完全没达成？", options: [{label:"自暴自弃彻底躺平", score:1}, {label:"修改目标自欺欺人", score:2}, {label:"分析原因调整策略重新出发", score:4}] }
+          ],
+          results: [
+            { min: 0, max: 15, title: "情绪波动派", desc: "你的情绪容易受到外界环境的影响，自控力仍有提升空间。", advice: "建议练习“5秒法则”，在情绪爆发前强迫自己倒数5个数。" },
+            { min: 16, max: 30, title: "稳健掌舵人", desc: "你基本能驾驭自己的情绪，但在极端压力下偶尔会失衡。", advice: "建立一个“减压清单”，在压力临界点时通过固定方式释放。" },
+            { min: 31, max: 40, title: "情绪炼金术师", desc: "你是情绪的主人，能将负面能量转化为解决问题的动力。", advice: "尝试将你的情绪调节方法总结分享，你的冷静是团队的定海神针。" }
+          ]
+        }
+      ]
+    },
+
+    startQuiz(index) {
+      this.activeQuiz = this.quizList[index];
+      this.state = 'quiz';
+      this.currentIndex = 0;
+      this.totalScore = 0;
+      this.isFinished = false;
+      this.chatHistory = [];
+      // 机器人发送第一条消息
+      this.sendBotMsg(this.activeQuiz.questions[0].text);
+    },
+
+    sendBotMsg(content) {
+      this.chatHistory.push({ type: 'bot', content });
+      this.scrollToBottom();
+    },
+
+    handleAnswer(opt) {
+      // 记录用户回答
+      this.chatHistory.push({ type: 'user', content: opt.label });
+      this.totalScore += opt.score;
+
+      setTimeout(() => {
+        if (this.currentIndex < this.activeQuiz.questions.length - 1) {
+          this.currentIndex++;
+          this.sendBotMsg(this.activeQuiz.questions[this.currentIndex].text);
+        } else {
+          this.finishQuiz();
+        }
+      }, 500);
+    },
+
+    finishQuiz() {
+      this.isFinished = true;
+      const res = this.activeQuiz.results.find(r => this.totalScore >= r.min && this.totalScore <= r.max);
+      this.resultData = res || this.activeQuiz.results[0];
+      this.sendBotMsg("对话结束，测评报告已生成如下：");
+    },
+
+    goHome() {
+      this.state = 'list';
+    },
+
+    scrollToBottom() {
+      // 模拟滚动到最底部
+      setTimeout(() => {
+        this.$element('chatList').scrollTo({ index: this.chatHistory.length - 1 });
+      }, 100);
+    }
+  }
 </script>
+
 <style>
-  .tool-page { 
+  .eq-app {
+    flex-direction: column;
+    background-color: #f7f9fc;
+  }
+
+  /* 列表页 */
+  .list-page {
+    flex-direction: column;
+    padding: 60px 40px;
+  }
+  .header-section {
+    flex-direction: column;
+    margin-bottom: 60px;
+  }
+  .main-title { font-size: 48px; font-weight: bold; color: #1a202c; }
+  .sub-title { font-size: 26px; color: #718096; margin-top: 10px; }
+  
+  .menu-item {
+    background-color: #ffffff;
+    border-radius: 40px;
+    padding: 50px 40px;
+    margin-bottom: 40px;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 12px 25px rgba(102, 126, 234, 0.08);
+    border: 1px solid #edf2f7;
+  }
+  .menu-name { font-size: 36px; font-weight: bold; color: #2d3748; }
+  .menu-desc { font-size: 26px; color: #718096; margin-top: 12px; }
+  .enter-btn {
+    background-color: #f0f5ff;
+    color: #667eea;
+    font-weight: bold;
+    font-size: 26px;
+    padding: 16px 32px;
+    border-radius: 25px;
+  }
+
+  /* 聊天页 */
+  .chat-page {
+    flex-direction: column;
+    height: 100%;
+  }
+  .chat-header {
+    height: 120px;
+    padding: 0 40px;
+    background-color: #ffffff;
+    align-items: center;
+    border-bottom: 1px solid #edf2f7;
+  }
+  .back-link { font-size: 30px; color: #667eea; width: 100px; }
+  .chat-title { flex: 1; text-align: center; font-size: 32px; font-weight: bold; color: #2d3748; }
+  .chat-status { font-size: 22px; color: #48bb78; width: 100px; text-align: right; }
+
+  .chat-list {
     flex: 1;
-    justify-content: center; 
-    align-items: center; 
+    padding: 40px 20px;
   }
-  .title { 
-    font-size: 40px; 
+  .msg-row {
+    margin-bottom: 30px;
+    width: 100%;
   }
+  .bot { justify-content: flex-start; }
+  .user { justify-content: flex-end; }
+  
+  .avatar {
+    width: 70px;
+    height: 70px;
+    border-radius: 35px;
+    justify-content: center;
+    align-items: center;
+    margin-right: 15px;
+  }
+  .bot-avt { background-color: #667eea; }
+  .bot-avt text { color: #ffffff; font-size: 22px; }
+
+  .bubble {
+    max-width: 500px;
+    padding: 24px 30px;
+    border-radius: 30px;
+  }
+  .bot-bubble { background-color: #ffffff; border-bottom-left-radius: 5px; }
+  .user-bubble { background-color: #667eea; border-bottom-right-radius: 5px; }
+  .msg-text { font-size: 30px; line-height: 45px; }
+  .bot-bubble .msg-text { color: #4a5568; }
+  .user-bubble .msg-text { color: #ffffff; }
+
+  /* 底部选项卡 */
+  .options-area {
+    padding: 30px;
+    background-color: #ffffff;
+    border-top-left-radius: 40px;
+    border-top-right-radius: 40px;
+    flex-direction: column;
+    box-shadow: 0 -10px 30px rgba(0,0,0,0.05);
+  }
+  .opt-card {
+    background-color: #f7f9fc;
+    padding: 30px;
+    border-radius: 20px;
+    margin-bottom: 15px;
+    justify-content: center;
+  }
+  .opt-label { font-size: 28px; color: #2d3748; text-align: center; }
+
+  /* 结果卡片 */
+  .result-card {
+    background-color: #ffffff;
+    border-radius: 40px;
+    margin: 20px;
+    padding: 50px 40px;
+    flex-direction: column;
+    align-items: center;
+    border: 2px solid #667eea;
+  }
+  .result-header { align-items: baseline; margin-bottom: 30px; }
+  .res-score { font-size: 100px; font-weight: bold; color: #667eea; }
+  .res-tag { font-size: 24px; color: #a0aec0; margin-left: 10px; }
+  .res-title { font-size: 40px; font-weight: bold; color: #2d3748; margin-bottom: 20px; }
+  .res-desc { font-size: 28px; color: #718096; text-align: center; line-height: 42px; }
+  .res-advice { background-color: #f0f5ff; padding: 25px; border-radius: 20px; margin-top: 30px; width: 100%; }
+  .advice-t { font-size: 26px; font-weight: bold; color: #5a67d8; }
+  .advice-c { font-size: 26px; color: #667eea; margin-top: 5px; }
+  .res-btns { margin-top: 40px; }
+  .btn-back { font-size: 30px; color: #667eea; padding: 20px 60px; border: 2px solid #667eea; border-radius: 40px; }
 </style>
