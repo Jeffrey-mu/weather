@@ -1,0 +1,1 @@
+export const publicPath = 'http://static.zhangxintuowei.com/weather'
